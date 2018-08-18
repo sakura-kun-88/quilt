@@ -9,9 +9,9 @@ package org.interledger.encoding.asn.serializers.oer;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -21,7 +21,6 @@ package org.interledger.encoding.asn.serializers.oer;
  */
 
 import org.interledger.encoding.asn.codecs.AsnUint32Codec;
-import org.interledger.encoding.asn.framework.CodecContext;
 import org.interledger.encoding.asn.framework.CodecContextFactory;
 
 import com.google.common.primitives.Ints;
@@ -36,6 +35,7 @@ import org.junit.runners.Parameterized.Parameters;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collection;
 
@@ -43,11 +43,7 @@ import java.util.Collection;
  * Parameterized unit tests for encoding an instance of {@link AsnUint32Codec}.
  */
 @RunWith(Parameterized.class)
-public class LongOerSerializerTest {
-
-  private final long inputValue;
-  private final byte[] asn1OerBytes;
-  private CodecContext codecContext;
+public class LongOerSerializerTest extends AbstractSerializerTest<Long> {
 
   /**
    * Construct an instance of this parameterized test with the supplied inputs.
@@ -57,8 +53,7 @@ public class LongOerSerializerTest {
    * @param asn1OerBytes The expected value, in binary, of the supplied {@code intValue}.
    */
   public LongOerSerializerTest(final long inputValue, final byte[] asn1OerBytes) {
-    this.inputValue = inputValue;
-    this.asn1OerBytes = asn1OerBytes;
+    super(inputValue, Long.class, asn1OerBytes);
   }
 
   /**
@@ -114,44 +109,18 @@ public class LongOerSerializerTest {
   }
 
   /**
-   * Test setup.
+   * Validate an overflow amount.
    */
-  @Before
-  public void setUp() throws Exception {
-    // Register the codec to be tested...
-    codecContext = CodecContextFactory.getContext(CodecContextFactory.OCTET_ENCODING_RULES);
-  }
-
-  @Test
-  public void read() throws Exception {
-    final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(asn1OerBytes);
-    final long actualValue = codecContext.read(Long.class, byteArrayInputStream);
-    MatcherAssert.assertThat(actualValue, CoreMatchers.is(inputValue));
-  }
-
-  @Test
-  public void write() throws Exception {
-    final ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-    codecContext.write(inputValue, byteArrayOutputStream);
-    MatcherAssert.assertThat(byteArrayOutputStream.toByteArray(),
-        CoreMatchers.is(this.asn1OerBytes));
-  }
-
-  @Test
-  public void writeThenRead() throws Exception {
-    // Write...
-    final ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-    codecContext.write(inputValue, byteArrayOutputStream);
-    MatcherAssert.assertThat(byteArrayOutputStream.toByteArray(), CoreMatchers.is(asn1OerBytes));
-
-    // Read...
-    final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(
-        byteArrayOutputStream.toByteArray());
-    final long decodedValue = codecContext.read(Long.class, byteArrayInputStream);
-
-    // Write...
-    final ByteArrayOutputStream byteArrayOutputStream2 = new ByteArrayOutputStream();
-    codecContext.write(decodedValue, byteArrayOutputStream2);
-    MatcherAssert.assertThat(byteArrayOutputStream2.toByteArray(), CoreMatchers.is(asn1OerBytes));
+  @Test(expected = IllegalArgumentException.class)
+  public void write32BitUInt_Overflow() throws IOException {
+    try {
+      final ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+      codecContext.write(4294967296L, byteArrayOutputStream);
+    } catch (IllegalArgumentException e) {
+      MatcherAssert.assertThat(e.getMessage(),
+          CoreMatchers.is("Uint32 only supports values from 0 to 4294967295, "
+              + "value 4294967296 is out of range."));
+      throw e;
+    }
   }
 }
