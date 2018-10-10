@@ -35,15 +35,12 @@ public interface InterledgerFulfillPacket extends InterledgerPacket {
     return new InterledgerFulfillPacketBuilder();
   }
 
-  InterledgerFulfillment getFulfillment();
-
   /**
-   * Arbitrary data for the sender that is set by the transport layer of a payment (for example,
-   * this may contain PSK data).
+   * Accessor for the fulfillment portion of this packet.
    *
-   * @return A byte array.
+   * @return An instance of {@link InterledgerFulfillment}.
    */
-  byte[] getData();
+  InterledgerFulfillment getFulfillment();
 
   @Immutable
   abstract class AbstractInterledgerFulfillPacket implements InterledgerFulfillPacket {
