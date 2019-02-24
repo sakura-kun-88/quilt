@@ -22,13 +22,14 @@ package org.interledger.btp;
 
 import org.interledger.annotations.Immutable;
 
+import org.immutables.value.Value.Derived;
+
 /**
- * Returned from a peer if the peer acknowledges a {@link BtpMessage} or {@link BtpTransfer}. If the
- * peer has data to send in reply (e.g. a quote response), it is carried in the protocol data of
- * this response. In addition, if a Response has been returned for a {@link BtpTransfer}, balances
- * MUST have been updated.
+ * Returned from a peer if the peer acknowledges a {@link BtpMessage} or {@link BtpTransfer}. If the peer has data to
+ * send in reply (e.g. a quote response), it is carried in the protocol data of this response. In addition, if a
+ * Response has been returned for a {@link BtpTransfer}, balances MUST have been updated.
  */
-public interface BtpResponse extends BtpPacket {
+public interface BtpResponse extends BtpResponsePacket {
 
   static BtpResponseBuilder builder() {
     return new BtpResponseBuilder();
@@ -38,7 +39,8 @@ public interface BtpResponse extends BtpPacket {
   abstract class AbstractBtpResponse implements BtpResponse {
 
     @Override
-    public final BtpMessageType getType() {
+    @Derived
+    public BtpMessageType getType() {
       return BtpMessageType.RESPONSE;
     }
 
