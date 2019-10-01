@@ -26,10 +26,10 @@ public interface SharedSecret {
     return ImmutableSharedSecret.of(Base64.getEncoder().withoutPadding().encodeToString(key));
   }
 
-
   /**
    * Base64 encoded key for sending over the wire.
-   * @return base64 key
+   *
+   * @return A {@link String} containing {@link #key()} in a Base64 encoding.
    */
   @Value.Parameter
   @JsonValue
@@ -37,6 +37,7 @@ public interface SharedSecret {
 
   /**
    * 32-byte key for encryption/decryption within Java.
+   *
    * @return key bytes
    */
   @Value.Derived
