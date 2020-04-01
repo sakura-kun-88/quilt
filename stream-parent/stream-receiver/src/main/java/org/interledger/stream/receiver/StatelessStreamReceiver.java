@@ -93,10 +93,10 @@ public class StatelessStreamReceiver implements StreamReceiver {
     try {
       if (preparePacket.getData().length == 0) {
         return InterledgerRejectPacket.builder()
-          .code(InterledgerErrorCode.F06_UNEXPECTED_PAYMENT)
-          .message("No STREAM packet bytes available to decrypt")
-          .triggeredBy(receiverAddress)
-          .build();
+            .code(InterledgerErrorCode.F06_UNEXPECTED_PAYMENT)
+            .message("No STREAM packet bytes available to decrypt")
+            .triggeredBy(receiverAddress)
+            .build();
       }
       // Try to parse the STREAM data from the payload.
       final byte[] streamPacketBytes = streamEncryptionService.decrypt(streamSharedSecret, preparePacket.getData());
@@ -125,6 +125,9 @@ public class StatelessStreamReceiver implements StreamReceiver {
               .totalReceived(UnsignedLong.ZERO)
               .receiveMax(UnsignedLong.MAX_VALUE)
               .build()));
+
+      // Add ConnectionNewAddress, but only if the sender sent one. This allows the sender to ask multiple times, if
+      // desired.
       streamPacket.frames().stream()
           .filter(streamFrame -> streamFrame.streamFrameType() == StreamFrameType.ConnectionNewAddress)
           .findFirst()
